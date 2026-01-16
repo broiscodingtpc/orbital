@@ -1,0 +1,210 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  walletAddress String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  sessions Session[]
+  projects Project[]
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  token        String   @unique
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  ownerId     String
+  name        String
+  description String?
+  links       Json?    // Array of link objects
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  owner      User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  tokens     Token[]
+  personalities Personality[]
+  telegramBots TelegramBot[]
+
+  @@map("projects")
+}
+
+model Token {
+  id          String   @id @default(cuid())
+  projectId   String
+  mintAddress String   @unique
+  symbol      String
+  name        String
+  supply      String   // BigInt as string to handle large numbers
+  decimals    Int
+  logoUrl     String?
+  bannerUrl   String?
+  description String?
+  status      String   @default("PENDING") // PENDING, LIVE, FAILED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  pools         Pool[]
+  trades        Trade[]
+  priceSnapshots PriceSnapshot[]
+  boosts        Boost[]
+
+  @@unique([symbol])
+  @@index([mintAddress])
+  @@index([symbol])
+  @@index([status])
+  @@index([createdAt])
+  @@map("tokens")
+}
+
+model TelegramBot {
+  id          String   @id @default(cuid())
+  projectId   String
+  botTokenEncrypted String   // Encrypted bot token
+  botUsername String
+  status      String   @default("active") // active, inactive, suspended
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_bots")
+}
+
+model Pool {
+  id          String   @id @default(cuid())
+  tokenId     String
+  poolAddress String   @unique
+  curveConfig Json     // Pump.fun curve configuration
+  quoteMint   String
+  createdAt   DateTime @default(now())
+
+  // Relations
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId])
+  @@map("pools")
+}
+
+model Trade {
+  id           String   @id @default(cuid())
+  tokenId      String
+  signature    String   @unique
+  side         String   // buy, sell
+  amountIn     String   // BigInt as string
+  amountOut    String   // BigInt as string
+  price        String   // Decimal as string
+  buyerWallet  String
+  createdAt    DateTime @default(now())
+
+  // Relations
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId, createdAt])
+  @@index([createdAt])
+  @@map("trades")
+}
+
+model PriceSnapshot {
+  id         String   @id @default(cuid())
+  tokenId    String
+  timestamp  DateTime
+  price      String   // Decimal as string
+  volume     String   // BigInt as string
+  liquidity  String   // BigInt as string
+  marketCap  String?  // BigInt as string
+  createdAt  DateTime @default(now())
+
+  // Relations
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId, timestamp])
+  @@index([timestamp])
+  @@map("price_snapshots")
+}
+
+model Boost {
+  id          String   @id @default(cuid())
+  tokenId     String
+  payerWallet String
+  signature   String   @unique
+  amountSol   String   // BigInt as string
+  startsAt    DateTime
+  endsAt      DateTime
+  status      String   @default("active") // active, expired, cancelled
+  createdAt   DateTime @default(now())
+
+  // Relations
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@index([tokenId, endsAt])
+  @@map("boosts")
+}
+
+model Personality {
+  id           String   @id @default(cuid())
+  projectId    String
+  preset       String   // Preset name/template
+  rulesJson    Json     // Personality rules configuration
+  systemPrompt String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("personalities")
+}
+
+model Earnings {
+  id       String   @id @default(cuid())
+  day      DateTime @db.Date // Date only
+  feesSol  String   // BigInt as string
+  boostSol String   // BigInt as string
+  totalSol String   // BigInt as string
+
+  @@unique([day])
+  @@map("earnings")
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String?
+  action       String
+  metadataJson Json     // Additional metadata
+  createdAt    DateTime @default(now())
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}

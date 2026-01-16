@@ -1,0 +1,50 @@
+{
+  "name": "@orbital/backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "format": "prettier --write src/**/*.{ts,tsx}",
+    "format:check": "prettier --check src/**/*.{ts,tsx}",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@orbital/db": "workspace:*",
+    "@orbital/solana": "workspace:*",
+    "@orbital/ai": "workspace:*",
+    "@orbital/telegram": "workspace:*",
+    "fastify": "^4.25.2",
+    "fastify-cors": "^6.1.0",
+    "fastify-jwt": "^4.2.0",
+    "fastify-plugin": "^4.5.1",
+    "@fastify/cookie": "^9.3.1",
+    "@fastify/multipart": "^8.1.0",
+    "@fastify/rate-limit": "^9.1.0",
+    "zod": "^3.22.4",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "tweetnacl": "^1.0.3",
+    "tweetnacl-util": "^0.15.1",
+    "sharp": "^0.33.2",
+    "axios": "^1.6.2",
+    "sanitize-filename": "^1.6.3",
+    "@solana/web3.js": "^1.87.6",
+    "@solana/spl-token": "^0.3.11",
+    "@solana/spl-token-metadata": "^0.1.4",
+    "@meteora-ag/dlmm": "^1.0.26",
+    "bs58": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/sanitize-filename": "^1.6.0",
+    "@types/bs58": "^4.0.4",
+    "tsx": "^4.6.2",
+    "typescript": "^5.3.3"
+  }
+}
